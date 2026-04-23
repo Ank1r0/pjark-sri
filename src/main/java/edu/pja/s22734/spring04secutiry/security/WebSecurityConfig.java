@@ -38,10 +38,12 @@ public class WebSecurityConfig {
                 .csrf(c -> c.disable())
                 .sessionManagement(c -> c.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .formLogin(c -> c.disable())
-                .securityMatcher("/api/**")
+                .securityMatcher("/api/**", "/ws/**", "/h2-console/**")
                 .authorizeHttpRequests(r -> r
                         .requestMatchers("/api/hello").permitAll()
                         .requestMatchers("/api/auth/login").permitAll()
+                        .requestMatchers("/ws/**").permitAll()
+                        .requestMatchers("/h2-console/**").permitAll()
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(jwtAuthenticationFilter(), UsernamePasswordAuthenticationFilter.class)

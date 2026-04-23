@@ -1,0 +1,120 @@
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           xmlns:tns="http://www.pja.edu/s22734/soap/airlines"
+           targetNamespace="http://www.pja.edu/s22734/soap/airlines"
+           elementFormDefault="qualified">
+
+    <!-- Custom simple type: IATA code must be exactly 2 uppercase letters -->
+    <xs:simpleType name="IataCodeType">
+        <xs:restriction base="xs:string">
+            <xs:pattern value="[A-Z]{2}"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <!-- Custom simple type: year must be in a realistic aircraft manufacturing range -->
+    <xs:simpleType name="ManufactureYearType">
+        <xs:restriction base="xs:int">
+            <xs:minInclusive value="1903"/>
+            <xs:maxInclusive value="2030"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:complexType name="AirlineType">
+        <xs:sequence>
+            <xs:element name="id" type="xs:long" minOccurs="0"/>
+            <!-- name: mandatory, length 2-100 -->
+            <xs:element name="name">
+                <xs:simpleType>
+                    <xs:restriction base="xs:string">
+                        <xs:minLength value="2"/>
+                        <xs:maxLength value="100"/>
+                    </xs:restriction>
+                </xs:simpleType>
+            </xs:element>
+            <!-- country: mandatory, length 2-60 -->
+            <xs:element name="country">
+                <xs:simpleType>
+                    <xs:restriction base="xs:string">
+                        <xs:minLength value="2"/>
+                        <xs:maxLength value="60"/>
+                    </xs:restriction>
+                </xs:simpleType>
+            </xs:element>
+            <!-- iataCode: mandatory, exactly 2 uppercase letters -->
+            <xs:element name="iataCode" type="tns:IataCodeType"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:complexType name="AirplaneType">
+        <xs:sequence>
+            <xs:element name="id" type="xs:long" minOccurs="0"/>
+            <!-- registrationNumber: mandatory, pattern like SP-ABC or N12345 -->
+            <xs:element name="registrationNumber">
+                <xs:simpleType>
+                    <xs:restriction base="xs:string">
+                        <xs:pattern value="[A-Z]{1,2}-[A-Z0-9]{3,5}|[A-Z][0-9]{1,5}"/>
+                    </xs:restriction>
+                </xs:simpleType>
+            </xs:element>
+            <xs:element name="model" type="xs:string"/>
+            <!-- maxSeats: 1-853 (largest commercial aircraft) -->
+            <xs:element name="maxSeats">
+                <xs:simpleType>
+                    <xs:restriction base="xs:int">
+                        <xs:minInclusive value="1"/>
+                        <xs:maxInclusive value="853"/>
+                    </xs:restriction>
+                </xs:simpleType>
+            </xs:element>
+            <xs:element name="maxFuelCapacity" type="xs:int"/>
+            <xs:element name="yearManufactured" type="tns:ManufactureYearType"/>
+            <!-- isAvailable: optional -->
+            <xs:element name="isAvailable" type="xs:boolean" minOccurs="0"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <!-- getAirlines: returns all airlines -->
+    <xs:element name="GetAirlinesRequest">
+        <xs:complexType/>
+    </xs:element>
+    <xs:element name="GetAirlinesResponse">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="airlines" type="tns:AirlineType" minOccurs="0" maxOccurs="unbounded"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <!-- getAirlineById: returns one airline by id -->
+    <xs:element name="GetAirlineByIdRequest">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="id" type="xs:long"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+    <xs:element name="GetAirlineByIdResponse">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="airline" type="tns:AirlineType" minOccurs="0"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <!-- addAirline: creates a new airline, returns generated id -->
+    <xs:element name="AddAirlineRequest">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="airline" type="tns:AirlineType"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+    <xs:element name="AddAirlineResponse">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="id" type="xs:long"/>
+                <xs:element name="message" type="xs:string"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+</xs:schema>
